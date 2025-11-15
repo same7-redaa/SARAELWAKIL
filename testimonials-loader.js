@@ -40,11 +40,11 @@ async function loadTestimonials() {
         slider.innerHTML = '';
         if (dotsContainer) dotsContainer.innerHTML = '';
 
-        // Add new slides
+        // Add new slides (all active for grid display)
         testimonials.forEach((testimonial, index) => {
             // Add slide
             const slide = document.createElement('div');
-            slide.className = `testimonial-slide ${index === 0 ? 'active' : ''}`;
+            slide.className = 'testimonial-slide active';
             
             const img = document.createElement('img');
             img.src = testimonial.url;
@@ -54,16 +54,15 @@ async function loadTestimonials() {
                 this.src = 'https://via.placeholder.com/800x600?text=Error+Loading+Image';
             };
             
+            const caption = document.createElement('div');
+            caption.className = 'testimonial-caption';
+            const captionText = document.createElement('p');
+            captionText.textContent = testimonial.title || 'قصة نجاح';
+            caption.appendChild(captionText);
+            
             slide.appendChild(img);
+            slide.appendChild(caption);
             slider.appendChild(slide);
-
-            // Add dot
-            if (dotsContainer) {
-                const dot = document.createElement('div');
-                dot.className = `dot ${index === 0 ? 'active' : ''}`;
-                dot.setAttribute('onclick', `goToSlide(${index})`);
-                dotsContainer.appendChild(dot);
-            }
         });
 
         console.log('Testimonials loaded successfully');

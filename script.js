@@ -422,116 +422,26 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Testimonials Slider
-    const slider = document.querySelector('.testimonials-slider');
-    const nextBtn = document.querySelector('.slider-next');
-    const prevBtn = document.querySelector('.slider-prev');
-    const dotsContainer = document.querySelector('.testimonials-dots');
-    
-    // Wait for slides to be loaded from Firebase
+    // Testimonials - Static 3 Cards Grid
+    // No slider functionality needed anymore
     function initTestimonialsSlider() {
         const slides = document.querySelectorAll('.testimonial-slide');
-        const dots = document.querySelectorAll('.testimonials-dots .dot');
         
-        if (!slider || slides.length === 0) {
-            console.log('Slider not ready, retrying...');
+        if (slides.length === 0) {
+            console.log('Testimonials not loaded yet, retrying...');
             setTimeout(initTestimonialsSlider, 500);
             return;
         }
         
-        let currentSlide = 0;
-        
-        console.log(`Initializing slider with ${slides.length} slides`);
-        
-        window.updateSlider = function() {
-            slides.forEach((slide, index) => {
-                slide.classList.remove('active');
-                if (dots[index]) dots[index].classList.remove('active');
-            });
-            slides[currentSlide].classList.add('active');
-            if (dots[currentSlide]) dots[currentSlide].classList.add('active');
-        }
-        
-        window.goToSlide = function(index) {
-            currentSlide = index;
-            window.updateSlider();
-        }
-        
-        window.nextSlide = function() {
-            currentSlide = (currentSlide + 1) % slides.length;
-            window.updateSlider();
-        }
-        
-        window.prevSlide = function() {
-            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-            window.updateSlider();
-        }
-        
-        if (nextBtn) {
-            nextBtn.addEventListener('click', window.nextSlide);
-        }
-        
-        if (prevBtn) {
-            prevBtn.addEventListener('click', window.prevSlide);
-        }
-        
-        // Keyboard navigation
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-                window.nextSlide();
-            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-                window.prevSlide();
-            }
+        // Make all slides visible (no active class needed)
+        slides.forEach(slide => {
+            slide.classList.add('active');
         });
         
-        // Touch swipe support
-        let touchStartY = 0;
-        let touchEndY = 0;
-        
-        slider.addEventListener('touchstart', (e) => {
-            touchStartY = e.touches[0].clientY;
-        });
-        
-        slider.addEventListener('touchend', (e) => {
-            touchEndY = e.changedTouches[0].clientY;
-            handleSwipe();
-        });
-        
-        function handleSwipe() {
-            const swipeThreshold = 50;
-            const diff = touchStartY - touchEndY;
-            
-            if (Math.abs(diff) > swipeThreshold) {
-                if (diff > 0) {
-                    window.nextSlide();
-                } else {
-                    window.prevSlide();
-                }
-            }
-        }
-        
-        // Auto play (optional)
-        let autoPlayInterval;
-        
-        function startAutoPlay() {
-            autoPlayInterval = setInterval(window.nextSlide, 5000);
-        }
-        
-        function stopAutoPlay() {
-            clearInterval(autoPlayInterval);
-        }
-        
-        // Start auto play
-        startAutoPlay();
-        
-        // Pause on hover
-        slider.addEventListener('mouseenter', stopAutoPlay);
-        slider.addEventListener('mouseleave', startAutoPlay);
-        
-        console.log('Testimonials slider initialized successfully');
+        console.log(`Testimonials loaded: ${slides.length} cards displayed`);
     }
     
-    // Initialize slider immediately and also after DOM load
+    // Initialize after DOM load
     initTestimonialsSlider();
     window.initTestimonialsSlider = initTestimonialsSlider;
     
