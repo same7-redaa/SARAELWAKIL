@@ -1,92 +1,97 @@
-// Testimonials Dynamic Loader from Firebase
+// Testimonials Dynamic Loader - Simple Grid from Firebase
 import { db, collection, getDocs } from './firebase-config.js';
 
-async function loadTestimonials() {
-    const slider = document.querySelector('.testimonials-slider');
-    const dotsContainer = document.querySelector('.testimonials-dots');
+let testimonials = [];
+
+function renderTestimonials() {
+    const grid = document.querySelector('.testimonials-grid');
+    if (!grid || testimonials.length === 0) return;
     
-    if (!slider) {
-        console.log('Testimonials slider not found, retrying...');
-        // إعادة المحاولة بعد تحميل الصفحة بالكامل
-        setTimeout(loadTestimonials, 1000);
-        return;
-    }
-
-    try {
-        console.log('Loading testimonials from Firebase...');
-        const querySnapshot = await getDocs(collection(db, 'testimonials'));
-        const testimonials = [];
+    grid.innerHTML = '';
+    
+    // Show first 4 testimonials in 2x2 grid
+    const displayCount = Math.min(4, testimonials.length);
+    
+    for (let i = 0; i < displayCount; i++) {
+        const testimonial = testimonials[i];
         
-        querySnapshot.forEach((doc) => {
-            testimonials.push({ id: doc.id, ...doc.data() });
-        });
-
-        console.log(`Loaded ${testimonials.length} testimonials`);
-
-        // Sort by creation date (newest first)
-        testimonials.sort((a, b) => {
-            const dateA = a.createdAt ? new Date(a.createdAt) : new Date(0);
-            const dateB = b.createdAt ? new Date(b.createdAt) : new Date(0);
-            return dateB - dateA;
-        });
-
-        if (testimonials.length === 0) {
-            slider.innerHTML = '<div class="testimonial-slide active"><p style="color: #aaa;">لا توجد صور قصص نجاح حالياً</p></div>';
-            dotsContainer.innerHTML = '';
-            return;
-        }
-
-        // Clear existing slides
-        slider.innerHTML = '';
-        if (dotsContainer) dotsContainer.innerHTML = '';
-
-        // Add new slides (all active for grid display)
-        testimonials.forEach((testimonial, index) => {
-            // Add slide
-            const slide = document.createElement('div');
-            slide.className = 'testimonial-slide active';
-            
-            const img = document.createElement('img');
-            img.src = testimonial.url;
-            img.alt = testimonial.title || 'Success Story';
-            img.onerror = function() {
-                console.error('Failed to load image:', testimonial.url);
-                this.src = 'https://via.placeholder.com/800x600?text=Error+Loading+Image';
-            };
-            
-            const caption = document.createElement('div');
-            caption.className = 'testimonial-caption';
-            const captionText = document.createElement('p');
-            captionText.textContent = testimonial.title || 'قصة نجاح';
-            caption.appendChild(captionText);
-            
-            slide.appendChild(img);
-            slide.appendChild(caption);
-            slider.appendChild(slide);
-        });
-
-        console.log('Testimonials loaded successfully');
-
-        // Reinitialize slider after loading
-        setTimeout(() => {
-            if (window.initTestimonialsSlider) {
-                console.log('Reinitializing slider...');
-                window.initTestimonialsSlider();
-            }
-        }, 200);
-
-    } catch (error) {
-        console.error('Error loading testimonials:', error);
-        slider.innerHTML = `<div class="testimonial-slide active"><p style="color: #f44336;">حدث خطأ في تحميل الصور: ${error.message}</p></div>`;
-        if (dotsContainer) dotsContainer.innerHTML = '';
+        const item = document.createElement('div');
+        item.className = 'testimonial-item fade-up';
+        item.style.transitionDelay = `${i * 0.1}s`;
+        
+        const img = document.createElement('img');
+        img.src = testimonial.url;
+        img.alt = testimonial.title || 'Success Story';
+        img.loading = 'lazy';
+        img.onerror = function() {
+            this.src = 'https://via.placeholder.com/800x450?text=Success+Story';
+        };
+        
+        item.appendChild(img);
+        grid.appendChild(item);
     }
 }
 
-// Load on page load with multiple triggers
+async function loadTestimonials() {
+    const grid = document.querySelector('.testimonials-grid');
+    
+    if (!grid) {
+        console.warn('Testimonials grid not found');
+        return;
+    }
+    
+    // Show loading
+    grid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #fff; padding: 20px; font-size: 0.9rem;">جاري التحميل...</div>';
+    
+    try {
+        const querySnapshot = await getDocs(collection(db, 'testimonials'));
+        testimonials = [];
+        
+        querySnapshot.forEach((doc) => {
+            const data = doc.data();
+            testimonials.push({
+                id: doc.id,
+                url: data.imageUrl || data.url,
+                title: data.title || data.name || 'قصة نجاح',
+                order: data.order || 0
+            });
+        });
+        
+        // Sort by order
+        testimonials.sort((a, b) => a.order - b.order);
+        
+        console.log(`Loaded ${testimonials.length} testimonials`);
+        
+        // If no testimonials, show placeholder images
+        if (testimonials.length === 0) {
+            console.warn('No testimonials found, using placeholders');
+            testimonials = [
+                { url: 'heroo.jpeg', title: 'قصة نجاح 1', order: 0 },
+                { url: 'heroo.jpeg', title: 'قصة نجاح 2', order: 1 },
+                { url: 'heroo.jpeg', title: 'قصة نجاح 3', order: 2 },
+                { url: 'heroo.jpeg', title: 'قصة نجاح 4', order: 3 }
+            ];
+        }
+        
+        renderTestimonials();
+        
+    } catch (error) {
+        console.error('Error loading testimonials:', error);
+        // Use placeholder images on error
+        testimonials = [
+            { url: 'heroo.jpeg', title: 'قصة نجاح 1', order: 0 },
+            { url: 'heroo.jpeg', title: 'قصة نجاح 2', order: 1 },
+            { url: 'heroo.jpeg', title: 'قصة نجاح 3', order: 2 },
+            { url: 'heroo.jpeg', title: 'قصة نجاح 4', order: 3 }
+        ];
+        renderTestimonials();
+    }
+}
+
+// Load on page load
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', loadTestimonials);
 } else {
-    // DOM already loaded
     loadTestimonials();
 }
 
